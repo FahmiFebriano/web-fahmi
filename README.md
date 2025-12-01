@@ -30,7 +30,120 @@ Silakan baca dokumentasi berikut untuk memahami sistem:
    - Keamanan implementation
    - Deployment checklist
 
-4. **FITUR_TAMBAHAN.md**
+4. ## ERD Diagram (Text Format)
+
+```
+┌─────────────────────────┐         ┌──────────────────────────┐
+│        USERS            │         │       STUDENTS           │
+├─────────────────────────┤         ├──────────────────────────┤
+│ id (PK)                 │         │ id (PK)                  │
+│ name                    │         │ nis (UNIQUE)             │
+│ email (UNIQUE)          │         │ name                     │
+│ email_verified_at       │         │ class                    │
+│ password                │         │ created_at               │
+│ role                    │         │ updated_at               │
+│ remember_token          │         │                          │
+│ created_at              │         │ Indexes:                 │
+│ updated_at              │         │ - nis                    │
+│                         │         │ - class                  │
+│ Roles:                  │         └──────────────────────────┘
+│ - admin                 │                      △
+│ - teacher               │                      │
+│ - student               │                      │
+└─────────────────────────┘                      │
+         △                                        │
+         │ (verified_by)                          │
+         │                                        │ (student_id)
+         │                      ┌──────────────────────────────────┐
+         │                      │      PORTFOLIOS                  │
+         │                      ├──────────────────────────────────┤
+         └──────────────────────│ id (PK)                          │
+                                │ student_id (FK) → STUDENTS.id   │
+                                │ student_name                     │
+                                │ student_class                    │
+                                │ title                            │
+                                │ description                      │
+                                │ type (enum)                      │
+                                │   - prestasi                     │
+                                │   - karya                        │
+                                │   - sertifikat                   │
+                                │ file_path                        │
+                                │ verified_status (enum)           │
+                                │   - pending (default)            │
+                                │   - approved                     │
+                                │   - rejected                     │
+                                │ verified_by (FK) → USERS.id     │
+                                │ verified_at                      │
+                                │ verification_notes               │
+                                │ created_at                       │
+                                │ updated_at                       │
+                                │                                  │
+                                │ Indexes:                         │
+                                │ - student_id                     │
+                                │ - verified_status                │
+                                │ - created_at                     │
+                                └──────────────────────────────────┘
+```
+
+---
+
+## Tabel Detail
+
+### 1. **USERS** (Pengguna: Admin, Guru, Siswa)
+
+| Kolom             | Tipe         | Constraint         | Keterangan              |
+| ----------------- | ------------ | ------------------ | ----------------------- |
+| id                | BIGINT       | PK, AUTO_INCREMENT | Primary key             |
+| name              | VARCHAR(255) | NOT NULL           | Nama pengguna           |
+| email             | VARCHAR(255) | UNIQUE, NOT NULL   | Email unik              |
+| email_verified_at | TIMESTAMP    | NULLABLE           | Verifikasi email        |
+| password          | VARCHAR(255) | NOT NULL           | Password terenkripsi    |
+| role              | VARCHAR(50)  | DEFAULT 'student'  | admin, teacher, student |
+| remember_token    | VARCHAR(100) | NULLABLE           | Token remember me       |
+| created_at        | TIMESTAMP    | DEFAULT CURRENT    | Waktu dibuat            |
+| updated_at        | TIMESTAMP    | DEFAULT CURRENT    | Waktu diubah            |
+
+---
+
+### 2. **STUDENTS** (Data Siswa)
+
+| Kolom      | Tipe         | Constraint         | Keterangan                |
+| ---------- | ------------ | ------------------ | ------------------------- |
+| id         | BIGINT       | PK, AUTO_INCREMENT | Primary key               |
+| nis        | VARCHAR(255) | UNIQUE, NOT NULL   | Nomor Induk Siswa         |
+| name       | VARCHAR(255) | NOT NULL           | Nama siswa                |
+| class      | VARCHAR(50)  | NOT NULL           | Kelas (XII A, XII B, dll) |
+| created_at | TIMESTAMP    | DEFAULT CURRENT    | Waktu dibuat              |
+| updated_at | TIMESTAMP    | DEFAULT CURRENT    | Waktu diubah              |
+
+**Indexes:**
+
+-   `nis` - untuk pencarian cepat berdasarkan NIS
+-   `class` - untuk filter berdasarkan kelas
+
+---
+
+### 3. **PORTFOLIOS** (Portfolio Siswa)
+
+| Kolom              | Tipe         | Constraint              | Keterangan                  |
+| ------------------ | ------------ | ----------------------- | --------------------------- |
+| id                 | BIGINT       | PK, AUTO_INCREMENT      | Primary key                 |
+| student_id         | BIGINT       | FK → STUDENTS, NULLABLE | Referensi ke siswa          |
+| student_name       | VARCHAR(255) | NOT NULL                | Nama siswa (fallback)       |
+| student_class      | VARCHAR(50)  | NOT NULL                | Kelas siswa (fallback)      |
+| title              | VARCHAR(255) | NOT NULL                | Judul portfolio             |
+| description        | TEXT         | NOT NULL                | Deskripsi lengkap           |
+| type               | ENUM         | NOT NULL                | prestasi, karya, sertifikat |
+| file_path          | VARCHAR(255) | NOT NULL                | Path file di storage        |
+| verified_status    | ENUM         | DEFAULT 'pending'       | pending, approved, rejected |
+| verified_by        | BIGINT       | FK → USERS, NULLABLE    | Guru/admin yang verifikasi  |
+| verified_at        | TIMESTAMP    | NULLABLE                | Waktu verifikasi            |
+| verification_notes | TEXT         | NULLABLE                | Catatan dari verifikator    |
+| created_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu dibuat                |
+| updated_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu diubah                |
+
+
+5. **FITUR_TAMBAHAN.md**
    - Export PDF
    - Email notifications
    - Soft delete
