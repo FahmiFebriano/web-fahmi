@@ -143,7 +143,212 @@ Silakan baca dokumentasi berikut untuk memahami sistem:
 | updated_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu diubah                |
 
 
-5. **FITUR_TAMBAHAN.md**
+---
+
+5. ## 📐 UML Class Diagram
+
+```
+┌─────────────────────────────────────────┐
+│              User (Model)               │
+├─────────────────────────────────────────┤
+│ - id: BigInt (PK)                       │
+│ - name: String                          │
+│ - email: String (UNIQUE)                │
+│ - email_verified_at: Timestamp          │
+│ - password: String                      │
+│ - role: Enum {admin, teacher, student}  │
+│ - remember_token: String                │
+│ - created_at: Timestamp                 │
+│ - updated_at: Timestamp                 │
+├─────────────────────────────────────────┤
+│ + getRole(): String                     │
+│ + isAdmin(): Boolean                    │
+│ + isTeacher(): Boolean                  │
+│ + isStudent(): Boolean                  │
+│ + verifiedPortfolios(): Collection      │
+└─────────────────────────────────────────┘
+              ▲
+              │ 1
+              │ (verified_by)
+              │
+              │
+┌─────────────────────────────────────────┐
+│            Portfolio (Model)            │
+├─────────────────────────────────────────┤
+│ - id: BigInt (PK)                       │
+│ - student_id: BigInt (FK)               │
+│ - student_name: String                  │
+│ - student_class: String                 │
+│ - title: String                         │
+│ - description: Text                     │
+│ - type: Enum {prestasi, karya, cert}    │
+│ - file_path: String                     │
+│ - verified_status: Enum                 │
+│ - verified_by: BigInt (FK)              │
+│ - verified_at: Timestamp                │
+│ - verification_notes: Text              │
+│ - created_at: Timestamp                 │
+│ - updated_at: Timestamp                 │
+├─────────────────────────────────────────┤
+│ + getFileUrl(): String                  │
+│ + getFileName(): String                 │
+│ + isVerified(): Boolean                 │
+│ + isPending(): Boolean                  │
+│ + isRejected(): Boolean                 │
+│ + student(): Student                    │
+│ + verifiedByUser(): User                │
+└─────────────────────────────────────────┘
+              ▲
+              │ *
+              │ (student_id)
+              │
+              │
+┌─────────────────────────────────────────┐
+│            Student (Model)              │
+├─────────────────────────────────────────┤
+│ - id: BigInt (PK)                       │
+│ - nis: String (UNIQUE)                  │
+│ - name: String                          │
+│ - class: String                         │
+│ - created_at: Timestamp                 │
+│ - updated_at: Timestamp                 │
+├─────────────────────────────────────────┤
+│ + portfolios(): Collection              │
+│ + getFullInfo(): String                 │
+└─────────────────────────────────────────┘
+
+Legend:
+━━━━━ Inheritance
+──────── Association
+1        One
+*        Many
+(FK)     Foreign Key
+(PK)     Primary Key
+```
+
+### UML Component Diagram
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│                    Web Fahmi Application                       │
+├────────────────────────────────────────────────────────────────┤
+│                                                                │
+│  ┌──────────────────────────┐       ┌──────────────────────┐  │
+│  │   Authentication Layer   │       │   Authorization      │  │
+│  │  (LoginController)       │◄──────┤   (PortfolioPolicy)  │  │
+│  │  - Register             │       │  - verify()          │  │
+│  │  - Login                │       │  - create()          │  │
+│  │  - Logout               │       │  - update()          │  │
+│  └──────────────────────────┘       │  - delete()          │  │
+│           │                         └──────────────────────┘  │
+│           │                                                    │
+│           ▼                                                    │
+│  ┌────────────────────────────────────────────────────────┐   │
+│  │        PortfolioController (REST API)                  │   │
+│  ├────────────────────────────────────────────────────────┤   │
+│  │ + index()       → List portfolios                      │   │
+│  │ + show()        → Detail portfolio                     │   │
+│  │ + create()      → Show create form                     │   │
+│  │ + store()       → Save portfolio (+ file upload)       │   │
+│  │ + edit()        → Show edit form                       │   │
+│  │ + update()      → Update portfolio                     │   │
+│  │ + destroy()     → Delete portfolio                     │   │
+│  │ + verify()      → Verify portfolio (teacher/admin)     │   │
+│  └──────┬───────────────────────────────────┬─────────────┘   │
+│         │                                   │                  │
+│         ▼                                   ▼                  │
+│  ┌────────────────────┐          ┌──────────────────────┐    │
+│  │  Portfolio Model   │          │  Student Model       │    │
+│  ├────────────────────┤          ├──────────────────────┤    │
+│  │ - Relationships    │          │ - Relationships      │    │
+│  │ - Validations      │◄────────►│ - Validations        │    │
+│  │ - Business Logic   │          │ - Business Logic     │    │
+│  └────────┬───────────┘          └──────────────────────┘    │
+│           │                                                    │
+│           ▼                                                    │
+│  ┌────────────────────────────────────────────────────────┐   │
+│  │          Database Layer (SQLite)                       │   │
+│  ├────────────────────────────────────────────────────────┤   │
+│  │ - portfolios table                                     │   │
+│  │ - students table                                       │   │
+│  │ - users table                                          │   │
+│  └────────────────────────────────────────────────────────┘   │
+│                                                                │
+│  ┌────────────────────────────────────────────────────────┐   │
+│  │          File Storage Layer                            │   │
+│  ├────────────────────────────────────────────────────────┤   │
+│  │ - storage/app/public/portfolios/                       │   │
+│  │ - public/storage/ (symlink)                            │   │
+│  └────────────────────────────────────────────────────────┘   │
+│                                                                │
+└────────────────────────────────────────────────────────────────┘
+```
+
+### UML Use Case Diagram
+
+```
+                    ┌─────────────────────┐
+                    │   Student (Siswa)   │
+                    └─────────────────────┘
+                              │
+                    ┌─────────┴─────────┐
+                    │                   │
+              ┌─────▼──────┐      ┌────▼──────┐
+              │   Create   │      │   View    │
+              │ Portfolio  │      │ Portfolio │
+              └─────┬──────┘      └────┬──────┘
+                    │                  │
+                    │            ┌────▼──────┐
+                    │            │   View    │
+                    │            │  Status   │
+                    │            └───────────┘
+                    │
+        ┌───────────┴───────────┐
+        │                       │
+   ┌────▼──────┐         ┌────▼──────┐
+   │  Upload   │         │  Edit     │
+   │   File    │         │ Portfolio │
+   └───────────┘         └───────────┘
+   
+   
+                    ┌──────────────────────┐
+                    │  Teacher / Admin     │
+                    └──────────────────────┘
+                              │
+                    ┌─────────┴─────────┐
+                    │                   │
+              ┌─────▼──────┐      ┌────▼──────┐
+              │   View     │      │  Verify   │
+              │ Portfolio  │      │ Portfolio │
+              │  (Pending) │      └────┬──────┘
+              └────────────┘           │
+                                ┌──────┴────────┐
+                                │               │
+                         ┌──────▼──┐    ┌──────▼───┐
+                         │ Approve │    │  Reject  │
+                         │Portfolio│    │Portfolio │
+                         └─────────┘    └────┬─────┘
+                                             │
+                                      ┌──────▼──────┐
+                                      │   Add       │
+                                      │   Notes     │
+                                      └─────────────┘
+
+    ┌──────────────────────┐
+    │   Admin (Special)    │
+    └──────────────────────┘
+              │
+        ┌─────┴─────┐
+        │           │
+   ┌────▼──┐   ┌───▼─────┐
+   │ CRUD  │   │ Verify  │
+   │ All   │   │ All     │
+   └───────┘   └─────────┘
+```
+
+---
+
+6. **FITUR_TAMBAHAN.md**
    - Export PDF
    - Email notifications
    - Soft delete
