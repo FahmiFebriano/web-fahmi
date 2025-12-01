@@ -87,62 +87,6 @@ Silakan baca dokumentasi berikut untuk memahami sistem:
 
 ---
 
-## Tabel Detail
-
-### 1. **USERS** (Pengguna: Admin, Guru, Siswa)
-
-| Kolom             | Tipe         | Constraint         | Keterangan              |
-| ----------------- | ------------ | ------------------ | ----------------------- |
-| id                | BIGINT       | PK, AUTO_INCREMENT | Primary key             |
-| name              | VARCHAR(255) | NOT NULL           | Nama pengguna           |
-| email             | VARCHAR(255) | UNIQUE, NOT NULL   | Email unik              |
-| email_verified_at | TIMESTAMP    | NULLABLE           | Verifikasi email        |
-| password          | VARCHAR(255) | NOT NULL           | Password terenkripsi    |
-| role              | VARCHAR(50)  | DEFAULT 'student'  | admin, teacher, student |
-| remember_token    | VARCHAR(100) | NULLABLE           | Token remember me       |
-| created_at        | TIMESTAMP    | DEFAULT CURRENT    | Waktu dibuat            |
-| updated_at        | TIMESTAMP    | DEFAULT CURRENT    | Waktu diubah            |
-
----
-
-### 2. **STUDENTS** (Data Siswa)
-
-| Kolom      | Tipe         | Constraint         | Keterangan                |
-| ---------- | ------------ | ------------------ | ------------------------- |
-| id         | BIGINT       | PK, AUTO_INCREMENT | Primary key               |
-| nis        | VARCHAR(255) | UNIQUE, NOT NULL   | Nomor Induk Siswa         |
-| name       | VARCHAR(255) | NOT NULL           | Nama siswa                |
-| class      | VARCHAR(50)  | NOT NULL           | Kelas (XII A, XII B, dll) |
-| created_at | TIMESTAMP    | DEFAULT CURRENT    | Waktu dibuat              |
-| updated_at | TIMESTAMP    | DEFAULT CURRENT    | Waktu diubah              |
-
-**Indexes:**
-
--   `nis` - untuk pencarian cepat berdasarkan NIS
--   `class` - untuk filter berdasarkan kelas
-
----
-
-### 3. **PORTFOLIOS** (Portfolio Siswa)
-
-| Kolom              | Tipe         | Constraint              | Keterangan                  |
-| ------------------ | ------------ | ----------------------- | --------------------------- |
-| id                 | BIGINT       | PK, AUTO_INCREMENT      | Primary key                 |
-| student_id         | BIGINT       | FK → STUDENTS, NULLABLE | Referensi ke siswa          |
-| student_name       | VARCHAR(255) | NOT NULL                | Nama siswa (fallback)       |
-| student_class      | VARCHAR(50)  | NOT NULL                | Kelas siswa (fallback)      |
-| title              | VARCHAR(255) | NOT NULL                | Judul portfolio             |
-| description        | TEXT         | NOT NULL                | Deskripsi lengkap           |
-| type               | ENUM         | NOT NULL                | prestasi, karya, sertifikat |
-| file_path          | VARCHAR(255) | NOT NULL                | Path file di storage        |
-| verified_status    | ENUM         | DEFAULT 'pending'       | pending, approved, rejected |
-| verified_by        | BIGINT       | FK → USERS, NULLABLE    | Guru/admin yang verifikasi  |
-| verified_at        | TIMESTAMP    | NULLABLE                | Waktu verifikasi            |
-| verification_notes | TEXT         | NULLABLE                | Catatan dari verifikator    |
-| created_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu dibuat                |
-| updated_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu diubah                |
-
-
 ---
 
 5. ## 📐 UML Class Diagram
@@ -356,6 +300,62 @@ Legend:
    - Public share link
 
 ---
+
+## Tabel Detail
+
+### 1. **USERS** (Pengguna: Admin, Guru, Siswa)
+
+| Kolom             | Tipe         | Constraint         | Keterangan              |
+| ----------------- | ------------ | ------------------ | ----------------------- |
+| id                | BIGINT       | PK, AUTO_INCREMENT | Primary key             |
+| name              | VARCHAR(255) | NOT NULL           | Nama pengguna           |
+| email             | VARCHAR(255) | UNIQUE, NOT NULL   | Email unik              |
+| email_verified_at | TIMESTAMP    | NULLABLE           | Verifikasi email        |
+| password          | VARCHAR(255) | NOT NULL           | Password terenkripsi    |
+| role              | VARCHAR(50)  | DEFAULT 'student'  | admin, teacher, student |
+| remember_token    | VARCHAR(100) | NULLABLE           | Token remember me       |
+| created_at        | TIMESTAMP    | DEFAULT CURRENT    | Waktu dibuat            |
+| updated_at        | TIMESTAMP    | DEFAULT CURRENT    | Waktu diubah            |
+
+---
+
+### 2. **STUDENTS** (Data Siswa)
+
+| Kolom      | Tipe         | Constraint         | Keterangan                |
+| ---------- | ------------ | ------------------ | ------------------------- |
+| id         | BIGINT       | PK, AUTO_INCREMENT | Primary key               |
+| nis        | VARCHAR(255) | UNIQUE, NOT NULL   | Nomor Induk Siswa         |
+| name       | VARCHAR(255) | NOT NULL           | Nama siswa                |
+| class      | VARCHAR(50)  | NOT NULL           | Kelas (XII A, XII B, dll) |
+| created_at | TIMESTAMP    | DEFAULT CURRENT    | Waktu dibuat              |
+| updated_at | TIMESTAMP    | DEFAULT CURRENT    | Waktu diubah              |
+
+**Indexes:**
+
+-   `nis` - untuk pencarian cepat berdasarkan NIS
+-   `class` - untuk filter berdasarkan kelas
+
+---
+
+### 3. **PORTFOLIOS** (Portfolio Siswa)
+
+| Kolom              | Tipe         | Constraint              | Keterangan                  |
+| ------------------ | ------------ | ----------------------- | --------------------------- |
+| id                 | BIGINT       | PK, AUTO_INCREMENT      | Primary key                 |
+| student_id         | BIGINT       | FK → STUDENTS, NULLABLE | Referensi ke siswa          |
+| student_name       | VARCHAR(255) | NOT NULL                | Nama siswa (fallback)       |
+| student_class      | VARCHAR(50)  | NOT NULL                | Kelas siswa (fallback)      |
+| title              | VARCHAR(255) | NOT NULL                | Judul portfolio             |
+| description        | TEXT         | NOT NULL                | Deskripsi lengkap           |
+| type               | ENUM         | NOT NULL                | prestasi, karya, sertifikat |
+| file_path          | VARCHAR(255) | NOT NULL                | Path file di storage        |
+| verified_status    | ENUM         | DEFAULT 'pending'       | pending, approved, rejected |
+| verified_by        | BIGINT       | FK → USERS, NULLABLE    | Guru/admin yang verifikasi  |
+| verified_at        | TIMESTAMP    | NULLABLE                | Waktu verifikasi            |
+| verification_notes | TEXT         | NULLABLE                | Catatan dari verifikator    |
+| created_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu dibuat                |
+| updated_at         | TIMESTAMP    | DEFAULT CURRENT         | Waktu diubah                |
+
 
 ## 🚀 QUICK START
 
